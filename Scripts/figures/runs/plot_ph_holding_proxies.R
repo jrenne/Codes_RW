@@ -70,7 +70,8 @@ proxy_long <- ph_holding_proxies %>%
     `(d) TIPS` = 100 * Y_PH_pi
   ) %>%
   filter(date >= start_date) %>%
-  pivot_longer(-date, names_to = "series", values_to = "value") %>%
+  pivot_longer(-date, names_to = "series", values_to = "value",
+               values_drop_na = TRUE) %>%
   mutate(
     series = factor(
       series,
@@ -154,6 +155,10 @@ plot_four_series_facets <- ggplot(
 ) +
   geom_hline(yintercept = 0, color = "gray55", linetype = "dotted") +
   geom_line(linewidth = 1.15, color = "black", na.rm = TRUE) +
+  geom_point(
+    data = filter(proxy_long, series %in% c("(c) Nominal", "(d) TIPS")),
+    size = 1.3, color = "black"
+  ) +
   facet_wrap(~ series, ncol = 2, scales = "free_y", axes = "all_x") +
   scale_x_date(date_breaks = "5 years", date_labels = "%Y") +
   scale_y_continuous(labels = label_number(suffix = "%")) +
